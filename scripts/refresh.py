@@ -75,6 +75,12 @@ def main():
                                    f"{p['a_pts']}-{p['b_pts']} -> {f['a_pts']}-{f['b_pts']}")
             ME.append(f)
         PRS.extend(rd["player_rounds"])
+    # all fourballs of one match must share the same team_a (use the majority orientation)
+    from collections import Counter
+    votes = Counter((f["round"], f["team_a"], f["team_b"]) for f in ME)
+    for i, f in enumerate(ME):
+        if votes[(f["round"], f["team_b"], f["team_a"])] > votes[(f["round"], f["team_a"], f["team_b"])]:
+            ME[i] = flip(f)
     base = dict(match_explorer=ME, player_round_scores=PRS, auction_players=old["auction_players"],
                 par_per_hole=old["par_per_hole"],
                 rounds_played=[{"num": r["round"], "date": r["date"]} for r in scraped])
