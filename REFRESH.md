@@ -24,7 +24,7 @@ File: `~/Library/CloudStorage/OneDrive-SaraInternationalPvt.Ltd/DLF League Seaso
 
 ## 3. POB workbook → Bipin Bajaj
 1. Commit `/mnt/user-data/outputs/DLF_S5_2026_Gross_POB_R1-R<n>.xlsx` to the OneDrive folder `DLF League Season 4/Data Requests/`.
-2. **Ask Deepit before sending.** Then WhatsApp it (personal number, WhatsApp MCP on the MacBook) to Bipin BK Bajaj, 919810187509, with `whatsapp__send_file` using the Mac path of the committed file.
+2. WhatsApp it to Bipin BK Bajaj (919810187509) with `whatsapp__send_file`, using the Mac path of the committed file. Deepit approved this as a standing step on 7 Dec 2026, so no need to ask each time. The WhatsApp bridge only sends files inside `WHATSAPP_MEDIA_ROOTS`; the `DLF League Season 4` folder must be in that list. If the send fails, report the exact error.
 
 ## 4. Also refresh
 - Strategy Desk artifact (slug `badbc296-f241-4098-8d34-396f6ff7c54b`): `publish_files` the three CSVs in `/home/claude/desk` (shared_live "public", artifact_title "Jeena Strategy Desk").
