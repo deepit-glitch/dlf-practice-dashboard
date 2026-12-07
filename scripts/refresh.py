@@ -40,6 +40,7 @@ def result_text(f):
     w = f["team_a"] if f["a_pts"] > f["b_pts"] else f["team_b"]
     margin = f["result"]
     margin = re.sub(r"^\D*?(?=\d)", "", margin) if margin else ""
+    margin = re.sub(r"\s+F$", "", margin)
     return f"{SHORT.get(w, w.title())} {margin}".strip()
 
 
@@ -65,7 +66,7 @@ def main():
             if p and canon(p["team_a"]) != canon(f["team_a"]):
                 f = flip(f)
             f.pop("start_hole", None)
-            if p and (p["a_pts"], p["b_pts"]) == (f["a_pts"], f["b_pts"]):
+            if p and (p["a_pts"], p["b_pts"]) == (f["a_pts"], f["b_pts"]) and not re.search(r"\d.*\sF$", p["result"]):
                 f["result"] = p["result"]
             else:
                 f["result"] = result_text(f)
