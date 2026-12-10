@@ -15,6 +15,7 @@ from bs4 import BeautifulSoup
 
 BASE = "https://dgacc-dlfgolfleagueseason5.golfgenius.com"
 LEAGUE = "13236917734937239026"
+SKIPPED = []
 PAR = [4, 4, 3, 5, 3, 4, 4, 5, 4, 4, 4, 3, 4, 4, 5, 3, 4, 5]
 
 
@@ -58,6 +59,8 @@ def parse_detail(html):
     rows = table.find_all("tr")
     hdr = next(r for r in rows if r.get("class") == ["header_row"])
     m = re.match(r"^(.*?)\s*\((.*?)\)\s*vs\.\s*(.*?)\s*\((.*?)\)\s*$", " ".join(hdr.get_text(" ").split()))
+    if not m:  # opponent not entered yet (e.g. "TEAM (p1 + p2) vs Unknown")
+        return None
     top_team, bot_team = norm_team(m[1]), norm_team(m[3])
     players, nets, start = [], [], None
     for r in rows:
@@ -129,7 +132,14 @@ def build_round(num, dates_by_round=None):
         links.append((a["href"], pts, score))
     fourballs, player_rounds, fbn, done = [], [], {}, set()
     for href, pts, score in links:
-        top, bot, players, nets, start = parse_detail(get(href))
+        parsed = parse_detail(get(href))
+        if parsed is None:
+            SKIPPED.append(f"R{num} {href.split('?')[0]}")
+            continue
+        top, bot, players, nets, start = parsed
+        if not any(txt for p in players for _, txt in p["holes"]):
+            SKIPPED.append(f"R{num} {top} v {bot} (no scores)")
+            continue
         pset = frozenset(p["name"] for p in players)
         if pset in done:  # each fourball is listed once from each side
             continue
