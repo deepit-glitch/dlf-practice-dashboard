@@ -1,0 +1,9 @@
+{
+  "note": "Tournament committee decision (14 Dec 2026): IPL Eco-Warriors withdrew; each team due to play them from R8 on gets 8 points (a match win). IPL's earlier results stand. A forfeit counts once its date has arrived.",
+  "forfeits": [
+    {"round": 8, "date": "2026-12-10", "team": "MARVEL AVENGERS", "opponent": "IPL ECO-WARRIORS", "pts": 8},
+    {"round": 9, "date": "2026-12-14", "team": "JEENA LEGENDS", "opponent": "IPL ECO-WARRIORS", "pts": 8},
+    {"round": 10, "date": "2026-12-17", "team": "ISOPURE ACES", "opponent": "IPL ECO-WARRIORS", "pts": 8},
+    {"round": 11, "date": "2026-12-21", "team": "MAVERICKS", "opponent": "IPL ECO-WARRIORS", "pts": 8}
+  ]
+}

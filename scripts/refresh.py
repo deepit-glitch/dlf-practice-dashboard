@@ -86,7 +86,10 @@ def main():
                 rounds_played=[{"num": r["round"], "date": r["date"]} for r in scraped])
     base["current_hcps"] = [{k: c[k] for k in ("team", "player", "role", "is_lady", "start_raw", "start_hcp")}
                             for c in old["current_hcps"]]
+    scraped = [r for r in scraped if r["fourballs"]]  # rounds with nothing scored yet don't count
+    base["rounds_played"] = [{"num": r["round"], "date": r["date"]} for r in scraped]
     D = derive(base)
+    apply_forfeits(D)
     out = {"as_of_round": scraped[-1]["round"], "as_of_date": scraped[-1]["date"]}
     for k in old:
         if k not in out:
@@ -103,6 +106,42 @@ def main():
             print("  " + x)
     if "--inject" in sys.argv:
         inject(sys.argv[sys.argv.index("--inject") + 1], out)
+
+
+def apply_forfeits(D, today=None):
+    """Add committee-awarded forfeit points (season5/adjustments.json) whose date has arrived."""
+    from datetime import datetime, timedelta, timezone
+    path = os.path.join(ROOT, "season5", "adjustments.json")
+    if not os.path.exists(path):
+        return
+    today = today or (datetime.now(timezone.utc) + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+    st = {s["team"]: s for s in D["standings"]}
+    ts = D["team_stats"]
+    applied = []
+    for f in json.load(open(path))["forfeits"]:
+        if f["date"] > today:
+            continue
+        for team, w, l in ((f["team"], 1, 0), (f["opponent"], 0, 1)):
+            s = st[team]
+            if team == f["team"]:
+                s["pts"] += f["pts"]
+                s["forfeit_pts"] = s.get("forfeit_pts", 0) + f["pts"]
+            s["match_W"] += w
+            s["match_L"] += l
+            s["match_result"] = f"{s['match_W']}W-{s['match_D']}D-{s['match_L']}L"
+            t = ts.get(team) if isinstance(ts, dict) else next((x for x in ts if x.get("name") == team), None)
+            if t:
+                if team == f["team"]:
+                    t["pts"] += f["pts"]
+                t["match_W"] += w
+                t["match_L"] += l
+        applied.append(f"R{f['round']} {f['team']} +{f['pts']} (IPL forfeit)")
+    stand = sorted(D["standings"], key=lambda x: (-x["pts"], -x["fb_w"]))
+    for x in stand:
+        x["pos"] = 1 + sum(1 for y in stand if y["pts"] > x["pts"])
+    D["standings"] = stand
+    D["forfeits_applied"] = applied
+    print("Forfeits applied:", applied or "none")
 
 
 def inject(path, payload):
