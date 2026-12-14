@@ -16,6 +16,7 @@ from bs4 import BeautifulSoup
 BASE = "https://dgacc-dlfgolfleagueseason5.golfgenius.com"
 LEAGUE = "13236917734937239026"
 SKIPPED = []
+UNFINISHED = []
 PAR = [4, 4, 3, 5, 3, 4, 4, 5, 4, 4, 4, 3, 4, 4, 5, 3, 4, 5]
 
 
@@ -193,6 +194,9 @@ def build_round(num, dates_by_round=None):
                 break
         # scores entered after the match was decided are kept (as in the dashboard payload)
         a_pts, b_pts = (3, 0) if lead > 0 else (0, 3) if lead < 0 else (1, 1)
+        if "THRU" in score.upper():  # unfinished on Golf Genius: count as halved until it is completed
+            a_pts, b_pts = 1, 1
+            UNFINISHED.append(f"R{num} {ta} v {tb} FB{fb}: {score}")
         for p, team in [(x, ta) for x in a_pl] + [(x, tb) for x in b_pl]:
             player_rounds.append(dict(name=p["name"], team=team, round=num, date=date, hcp_in_fb=p["hcp"],
                                       holes=hs[p["name"]]))

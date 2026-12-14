@@ -100,6 +100,10 @@ def main():
     print(f"{len(ME)} fourballs, {len(PRS)} player rounds; result changes vs previous file: {len(changed)}")
     for c in changed:
         print("  " + c)
+    if gg.UNFINISHED:
+        print("Unfinished on Golf Genius, counted as halved:")
+        for x in gg.UNFINISHED:
+            print("  " + x)
     if gg.SKIPPED:
         print(f"Skipped {len(gg.SKIPPED)} fourballs not yet scored on Golf Genius:")
         for x in gg.SKIPPED:
